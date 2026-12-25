@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тіні полонини — Інтерактивний веб-квест</title>
+  <style>
+    :root {
+      --bg: #0f1715;
+      --card: #16221f;
+      --text: #eae6dc;
+      --muted: #a6b0ab;
+      --accent: #e09f3e;
+      --accent-soft: rgba(224, 159, 62, 0.14);
+      --border: rgba(234, 230, 220, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(78, 168, 155, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(224, 159, 62, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .frame {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .banner {
+      width: 100%;
+      height: 260px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-bottom: 22px;
+      background: #0d1412;
+    }
+
+    .banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: var(--accent);
+      font-size: 15px;
+    }
+
+    p {
+      margin: 0 0 22px;
+      line-height: 1.65;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    .choices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+      padding: 13px 20px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent);
+      color: #0f1715;
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      border-color: var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    button.secondary:hover {
+      color: var(--text);
+      border-color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .lore-box {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border-left: 3px solid var(--accent);
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 0 10px 10px 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <main class="frame" id="app"></main>
+
+  <script>
+    const scenes = {
+      s1: {
+        tag: "Сторінка 1 / Головна",
+        img: "https://media.istockphoto.com/id/532523359/photo/spooky-dark-forest-at-night-in-moonlight.jpg?s=612x612&w=0&k=20&c=l6IySCb5p5oqnlTNoTJnclwPWdk7N213UZQc84wALSw=",
+        alt: "Туманний карпатський ліс уночі",
+        title: "ТІНІ ПОЛОНИНИ",
+        subtitle: "Інтерактивний веб-квест за мотивами українського фольклору",
+        text: "Ніч на високогір’ї Карпат опускається швидше, ніж здається. Сигнал навігатора зник, але десь між смереками миготить дивне світло. Кожен твій вибір веде до зустрічі з тим, кого сучасний світ вважав лише легендою.",
+        choices: [{ label: "Увійти в ліс", next: "s2" }]
+      },
+      s2: {
+        tag: "Сторінка 2 / Роздоріжжя",
+        img: "https://images.stockcake.com/public/8/6/0/860ed935-c1eb-433c-a3b9-5f777b4aa2a4_large/enchanted-forest-night-stockcake.jpg",
+        alt: "Зачарований ліс уночі зі світлом",
+        title: "Роздоріжжя під зорями",
+        subtitle: "Ліворуч — світло, праворуч — жар",
+        text: "Холодний туман стелиться по траві. Ліворуч, у глибині лісу, танцює блідо-зелений вогник. Праворуч видніються залишки старого вогнища біля дерев’яної колиби.",
+        choices: [
+          { label: "Піти за вогником", next: "s3" },
+          { label: "Підійти до ватри", next: "s4" }
+        ]
+      },
+      s3: {
+        tag: "Сторінка 3 / Старе болото",
+        img: "https://media.istockphoto.com/id/537896728/vector/mysterious-dark-forest-with-mystic-light-at-night.jpg?s=612x612&w=0&k=20&c=p5YHx3wr9yt2LyFADAOuiWOHHoBOLsWzcnE3gXG5Z6c=",
+        alt: "Темне болото та силуети дерев",
+        title: "Шепіт поміж смерек",
+        subtitle: "Десь грає тиха сопілка",
+        text: "Вогник завмирає над темною водою. Ти чуєш мелодію сопілки, від якої стає спокійно й моторошно водночас. Силует між деревами здається знайомим.",
+        choices: [
+          { label: "Наблизитися до мелодії", next: "f1" },
+          { label: "Звернути назад у хащу", next: "f2" }
+        ]
+      },
+      s4: {
+        tag: "Сторінка 4 / Покинута колиба",
+        img: "https://travelcarpathia.com/wp-content/uploads/2025/02/travel-carpathia-nature-and-culture-tour-03.jpg",
+        alt: "Стара дерев'яна колиба та вогнище",
+        title: "Останній вогонь",
+        subtitle: "Двері скриплять на вітрі",
+        text: "Біля ватри тепло, але ліс навколо раптово стихає. Двері колиби скриплять, а зі сторони схилу лунає дивний, майже людський регіт.",
+        choices: [
+          { label: "Відчинити двері колиби", next: "f2" },
+          { label: "Заглянути за схил", next: "f3" }
+        ]
+      },
+      f1: {
+        tag: "Фінал I / Мавка",
+        img: "https://images.stockcake.com/public/8/b/b/8bb0e289-5860-4098-b0a6-0b3315ae3001_large/mystical-forest-morning-stockcake.jpg",
+        alt: "Ранкове світло крізь туманний ліс",
+        title: "Голос лісу",
+        subtitle: "Зустріч із Мавкою",
+        text: "Мелодія сопілки обривається. Мавка не шкодить тим, хто не нищить ліс. Ти прокидаєшся на світанку на безпечній стежці, а поруч лежить вінок із папороті.",
+        lore: "У фольклорі: Мавка — міфічна лісова істота, втілення душі природи. У сучасних віртуальних світах часто постає як хранителька балансу.",
+        restart: true
+      },
+      f2: {
+        tag: "Фінал II / Чугайстер",
+        img: "https://media.istockphoto.com/id/2235043053/photo/cozy-nighttime-campfire-in-forest-with-lights-under-starry-sky.jpg?s=612x612&w=0&k=20&c=xo0e8yG7FKROj8wFlnHWgXaqiwsUTnsZUYRN8KLlgg0=",
+        alt: "Затишне нічне вогнище у лісі",
+        title: "Захисник мандрівників",
+        subtitle: "Зустріч із Чугайстром",
+        text: "З темряви виходить високий дідуган у старому кожусі й усміхається. Чугайстер ділиться теплом біля ватри й показує коротку дорогу до перевалу.",
+        lore: "У фольклорі: Чугайстер — карпатський лісовий дух, відомий любов’ю до танців і тим, що оберігає мандрівників.",
+        restart: true
+      },
+      f3: {
+        tag: "Фінал III / Лісовик",
+        img: "https://media.istockphoto.com/id/184266033/photo/forest.jpg?s=612x612&w=0&k=20&c=NxnOuxGeg2IPP9qz9bpTkcQaHufGnGBmUOXPllKJ4Lk=",
+        alt: "Віковий дуб і ранковий туман",
+        title: "Господар стежок",
+        subtitle: "Зустріч із Лісовиком",
+        text: "Гілки сплітаються у візерунок. Лісовик перевіряє твою уважність, розвіює туман і відкриває вихід на знайому дорогу.",
+        lore: "У фольклорі: Лісовик — дух-господар лісу, який випробовує тих, хто заходить у його володіння.",
+        restart: true
+      }
+    };
+
+    const app = document.getElementById("app");
+    let steps = 0;
+
+    function render(key) {
+      const s = scenes[key];
+      const choicesHtml = s.choices
+        ? s.choices.map(c => `<button onclick="go('${c.next}')">${c.label}</button>`).join("")
+        : `<button class="secondary" onclick="resetQuest()">Пройти ще раз</button>`;
+
+      const loreHtml = s.lore ? `<div class="lore-box">${s.lore}</div>` : "";
+
+      app.innerHTML = `
+        <div class="meta">
+          <span>${s.tag}</span>
+          <span>Крок: ${steps}</span>
+        </div>
+        <div class="banner">
+          <img src="${s.img}" alt="${s.alt}">
+        </div>
+        <h1>${s.title}</h1>
+        <div class="subtitle">${s.subtitle}</div>
+        <p>${s.text}</p>
+        <div class="choices">${choicesHtml}</div>
+        ${loreHtml}
+      `;
+    }
+
+    window.go = (next) => {
+      steps += 1;
+      render(next);
+    };
+
+    window.resetQuest = () => {
+      steps = 0;
+      render("s1");
+    };
+
+    render("s1");
+  </script>
+</body>
+</html>
